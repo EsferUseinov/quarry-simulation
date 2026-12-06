@@ -53,16 +53,12 @@ public final class TransientAnalysis {
         if (runCount < 4) {
             throw new IllegalArgumentException("At least 4 runs are required");
         }
-        List<List<QuarryResult>> runs = new ArrayList<>();
-        double[] times = null;
-        for (int r = 0; r < runCount; r++) {
-            RunSettings settings = RunSettings.of(horizon, 0, seedBase + r).withTrace(interval);
-            List<TracePoint> trace = new QuarryModel(config, settings).go().trace();
-            if (times == null) {
-                times = trace.stream().mapToDouble(TracePoint::time).toArray();
-            }
-            runs.add(trace.stream().map(TracePoint::snapshot).toList());
-        }
+        List<List<TracePoint>> traces = ParallelRuns.map(runCount, r -> new QuarryModel(config,
+                RunSettings.of(horizon, 0, seedBase + r).withTrace(interval)).go().trace());
+        double[] times = traces.get(0).stream().mapToDouble(TracePoint::time).toArray();
+        List<List<QuarryResult>> runs = traces.stream()
+                .map(trace -> trace.stream().map(TracePoint::snapshot).toList())
+                .toList();
         List<Measure> measures = Measure.targets(config.excavators());
         double[] stableFrom = new double[measures.size()];
         double[] finalSpread = new double[measures.size()];

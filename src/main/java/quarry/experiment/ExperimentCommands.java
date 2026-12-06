@@ -156,11 +156,13 @@ public final class ExperimentCommands {
                 new Object[]{"20 t trucks per excavator 1 to 0", config.withFleet(0, 1)},
                 new Object[]{"excavators 3 to 2", config.withExcavators(2)},
                 new Object[]{"crusher queue priority to random", config.withDiscipline(QueueDiscipline.RANDOM)});
+        List<QuarryResult> results = ParallelRuns.map(rows.size(),
+                i -> new QuarryModel((QuarryConfig) rows.get(i)[1], RunSettings.of(horizon, warmUp, seed)).go());
         for (int i = 0; i < rows.size(); i++) {
             QuarryConfig c = (QuarryConfig) rows.get(i)[1];
             TruckSpec a = c.truck20();
             TruckSpec b = c.truck50();
-            QuarryResult r = new QuarryModel(c, RunSettings.of(horizon, warmUp, seed)).go();
+            QuarryResult r = results.get(i);
             report.add(String.format(Locale.ROOT,
                     "%-3d %-6s %-6s %-8s %-6s %-8s %-7s %-3d %-14s %8.4f %8.4f %8.4f %8.4f %8.2f %8.4f %-34s", i + 1,
                     c.trucks20PerExcavator() + "/" + c.trucks50PerExcavator(),

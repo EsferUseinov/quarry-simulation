@@ -1,6 +1,5 @@
 package quarry.experiment;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import quarry.model.QuarryConfig;
@@ -22,11 +21,8 @@ public final class Replications {
         if (count > SEED_STRIDE) {
             throw new IllegalArgumentException("At most " + SEED_STRIDE + " runs per experiment are supported");
         }
-        List<QuarryResult> results = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            results.add(new QuarryModel(config, RunSettings.of(horizon, warmUp, seedBase + i)).go());
-        }
-        return new Replications(results);
+        return new Replications(ParallelRuns.map(count,
+                i -> new QuarryModel(config, RunSettings.of(horizon, warmUp, seedBase + i)).go()));
     }
 
     public double[] values(Response response) {

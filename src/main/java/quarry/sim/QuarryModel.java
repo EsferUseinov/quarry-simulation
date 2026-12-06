@@ -18,6 +18,8 @@ import ua.stetsenkoinna.petriobj.StateTime;
 
 public final class QuarryModel {
 
+    private static final Object LIBRARY_LOCK = new Object();
+
     private final StateTime timeState = new StateTime();
     private final List<CyclicPetriObject> trucks = new ArrayList<>();
     private final List<SharedResourceObject> excavators = new ArrayList<>();
@@ -33,22 +35,26 @@ public final class QuarryModel {
     public QuarryModel(QuarryConfig config, RunSettings settings) {
         this.settings = settings;
         this.protocol = settings.protocol();
-        QuarryNets nets = QuarryNetFactory.build(config);
+        QuarryNets nets;
         SplittableRandom random = new SplittableRandom(settings.seed());
-        for (int e = 0; e < config.excavators(); e++) {
-            SharedResourceObject excavator = new SharedResourceObject(nets.excavatorNets().get(e), timeState,
-                    QueueDiscipline.PRIORITY, random.split());
-            excavators.add(excavator);
-            owners.put(excavator.free(), excavator);
-        }
-        crusher = new SharedResourceObject(nets.crusherNet(), timeState, config.crusherDiscipline(), random.split());
-        owners.put(crusher.free(), crusher);
-        for (TruckNet truckNet : nets.trucks()) {
-            CyclicPetriObject truck = new CyclicPetriObject(truckNet.net(), truckNet.index(), timeState,
+        synchronized (LIBRARY_LOCK) {
+            nets = QuarryNetFactory.build(config);
+            for (int e = 0; e < config.excavators(); e++) {
+                SharedResourceObject excavator = new SharedResourceObject(nets.excavatorNets().get(e), timeState,
+                        QueueDiscipline.PRIORITY, random.split());
+                excavators.add(excavator);
+                owners.put(excavator.free(), excavator);
+            }
+            crusher = new SharedResourceObject(nets.crusherNet(), timeState, config.crusherDiscipline(),
                     random.split());
-            trucks.add(truck);
-            excavators.get(truckNet.excavator()).addUser(truck);
-            crusher.addUser(truck);
+            owners.put(crusher.free(), crusher);
+            for (TruckNet truckNet : nets.trucks()) {
+                CyclicPetriObject truck = new CyclicPetriObject(truckNet.net(), truckNet.index(), timeState,
+                        random.split());
+                trucks.add(truck);
+                excavators.get(truckNet.excavator()).addUser(truck);
+                crusher.addUser(truck);
+            }
         }
         statistics = new QuarryStatistics(trucks, nets.trucks(), excavators, crusher, settings.warmUp(),
                 settings.traceInterval());
