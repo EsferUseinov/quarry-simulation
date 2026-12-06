@@ -8,7 +8,6 @@ import java.util.Map;
 import quarry.experiment.ExperimentCommands;
 import quarry.model.QuarryConfig;
 import quarry.model.QueueDiscipline;
-import quarry.sim.LibraryModelRunner;
 import quarry.sim.QuarryModel;
 import quarry.sim.QuarryResult;
 import quarry.sim.RunSettings;
@@ -26,7 +25,8 @@ public final class Main {
         switch (command) {
             case "run" -> run(config, options);
             case "protocol" -> protocol(config, options);
-            case "benchmark" -> benchmark(config, options);
+            case "benchmark" -> experiments(options).benchmark(config, number(options, "horizon", 200_000),
+                    (int) number(options, "warmups", 5), (int) number(options, "repeats", 30));
             case "transient" -> experiments(options).transientPeriod(config, (int) number(options, "runs", 4),
                     number(options, "horizon", 3_000_000), number(options, "interval", 10_000),
                     (long) number(options, "seed", 1));
@@ -77,60 +77,6 @@ public final class Main {
         RunSettings settings = RunSettings.of(horizon, 0, seed).withProtocol(System.out::println);
         QuarryResult result = new QuarryModel(config, settings).go();
         print(config, result);
-    }
-
-    private static void benchmark(QuarryConfig config, Map<String, String> options) {
-        double horizon = number(options, "horizon", 100_000);
-        int repeats = (int) number(options, "repeats", 10);
-        for (int i = 0; i < 3; i++) {
-            new QuarryModel(config, RunSettings.of(horizon, 0, i)).go();
-            LibraryModelRunner.run(config, horizon);
-        }
-        long ownNanos = 0;
-        long libraryNanos = 0;
-        long events = 0;
-        double[] own = new double[4];
-        double[] library = new double[4];
-        for (int i = 0; i < repeats; i++) {
-            long t0 = System.nanoTime();
-            QuarryResult ownResult = new QuarryModel(config, RunSettings.of(horizon, 0, 100 + i)).go();
-            long t1 = System.nanoTime();
-            LibraryModelRunner.LibraryResult libraryResult = LibraryModelRunner.run(config, horizon);
-            long t2 = System.nanoTime();
-            ownNanos += t1 - t0;
-            libraryNanos += t2 - t1;
-            events += ownResult.events();
-            add(own, mean(ownResult.trucksAtExcavator()), mean(ownResult.excavatorUtilization()),
-                    ownResult.trucksAtCrusher(), ownResult.crusherUtilization());
-            add(library, mean(libraryResult.trucksAtExcavator()), mean(libraryResult.excavatorUtilization()),
-                    libraryResult.trucksAtCrusher(), libraryResult.crusherUtilization());
-        }
-        System.out.printf("Horizon %.0f min, %d repeats, %.0f events per run%n", horizon, repeats,
-                (double) events / repeats);
-        System.out.printf("Own loop:        %10.2f ms per run, %8.1f ns per event%n",
-                ownNanos / 1e6 / repeats, (double) ownNanos / events);
-        System.out.printf("Library go():    %10.2f ms per run, %8.1f ns per event%n",
-                libraryNanos / 1e6 / repeats, (double) libraryNanos / events);
-        System.out.printf("Speed-up:        %10.2f times%n", (double) libraryNanos / ownNanos);
-        String[] names = {"Mean trucks at excavator", "Excavator utilization", "Mean trucks at crusher",
-                "Crusher utilization"};
-        for (int k = 0; k < names.length; k++) {
-            System.out.printf("%-26s own %.4f, library %.4f%n", names[k], own[k] / repeats, library[k] / repeats);
-        }
-    }
-
-    private static void add(double[] sums, double... values) {
-        for (int k = 0; k < values.length; k++) {
-            sums[k] += values[k];
-        }
-    }
-
-    private static double mean(double[] values) {
-        double sum = 0;
-        for (double value : values) {
-            sum += value;
-        }
-        return sum / values.length;
     }
 
     private static void print(QuarryConfig config, QuarryResult result) {

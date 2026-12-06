@@ -120,6 +120,12 @@ public final class ExperimentCommands {
         report.forEach(System.out::println);
     }
 
+    public void benchmark(QuarryConfig config, double horizon, int warmUpRounds, int rounds) {
+        List<String> report = Benchmark.run(config, horizon, warmUpRounds, rounds);
+        write("benchmark.txt", report);
+        report.forEach(System.out::println);
+    }
+
     public void verification(QuarryConfig config, double horizon, double warmUp, long seed) {
         List<String> report = new ArrayList<>();
         report.add(String.format(Locale.ROOT, "Verification: one run per row, horizon %.0f min, warm-up %.0f min, seed %d",
