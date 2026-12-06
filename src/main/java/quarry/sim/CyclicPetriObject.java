@@ -81,16 +81,6 @@ public final class CyclicPetriObject extends PetriSim implements QueueDiscipline
     }
 
     @Override
-    public void output() {
-        finish(getCurrentTime());
-    }
-
-    @Override
-    public void input() {
-        tryStart(getCurrentTime());
-    }
-
-    @Override
     public double getTimeMin() {
         return outTime;
     }
