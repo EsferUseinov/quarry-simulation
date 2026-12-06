@@ -2,10 +2,12 @@ package quarry.sim;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.SplittableRandom;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +15,12 @@ import quarry.model.QuarryConfig;
 import quarry.model.QuarryNetFactory;
 import quarry.model.QueueDiscipline;
 import quarry.model.TruckSpec;
+import ua.stetsenkoinna.petriobj.ArcIn;
+import ua.stetsenkoinna.petriobj.ArcOut;
+import ua.stetsenkoinna.petriobj.PetriNet;
 import ua.stetsenkoinna.petriobj.PetriP;
+import ua.stetsenkoinna.petriobj.PetriT;
+import ua.stetsenkoinna.petriobj.StateTime;
 
 class QuarryModelTest {
 
@@ -128,6 +135,20 @@ class QuarryModelTest {
         }
         assertEquals(library / runs, own / runs, 0.005);
         assertEquals(libraryQueue / runs, ownQueue / runs, 0.05);
+    }
+
+    @Test
+    void rejectsArcsWithMultiplicityAboveOne() {
+        PetriP[] places = {new PetriP("A", 1), new PetriP("B", 0)};
+        PetriT[] transitions = {new PetriT("T0", 1.0, 0), new PetriT("T1", 1.0, 0)};
+        for (int t = 0; t < transitions.length; t++) {
+            transitions[t].setNumber(t);
+        }
+        PetriNet net = new PetriNet("Invalid", places, transitions,
+                new ArcIn[]{new ArcIn(0, 0, 2), new ArcIn(1, 1, 1)},
+                new ArcOut[]{new ArcOut(0, 1, 1), new ArcOut(1, 0, 1)});
+        assertThrows(IllegalStateException.class,
+                () -> new CyclicPetriObject(net, 0, new StateTime(), new SplittableRandom(1)));
     }
 
     private static QuarryResult run(QuarryConfig config, long seed) {

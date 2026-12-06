@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.SplittableRandom;
 
 import quarry.model.QueueDiscipline;
+import ua.stetsenkoinna.petriobj.ArcIn;
+import ua.stetsenkoinna.petriobj.ArcOut;
 import ua.stetsenkoinna.petriobj.PetriNet;
 import ua.stetsenkoinna.petriobj.PetriP;
 import ua.stetsenkoinna.petriobj.PetriSim;
@@ -34,6 +36,7 @@ public final class CyclicPetriObject extends PetriSim implements QueueDiscipline
         this.random = random;
         this.places = getNet().getListP();
         this.transitions = getNet().getListT();
+        requireOrdinaryArcs(net);
         int n = transitions.length;
         consumed = new PetriP[n][];
         produced = new PetriP[n][];
@@ -135,6 +138,19 @@ public final class CyclicPetriObject extends PetriSim implements QueueDiscipline
             return -transition.getParameter() * Math.log(1.0 - random.nextDouble());
         }
         throw new IllegalStateException("Unsupported distribution: " + distribution);
+    }
+
+    private static void requireOrdinaryArcs(PetriNet net) {
+        for (ArcIn arc : net.getArcIn()) {
+            if (arc.getQuantity() != 1 || arc.getIsInf()) {
+                throw new IllegalStateException("Truck net must have only ordinary input arcs of multiplicity 1");
+            }
+        }
+        for (ArcOut arc : net.getArcOut()) {
+            if (arc.getQuantity() != 1) {
+                throw new IllegalStateException("Truck net must have only output arcs of multiplicity 1");
+            }
+        }
     }
 
     private PetriP[] toPlaces(List<Integer> indices) {
