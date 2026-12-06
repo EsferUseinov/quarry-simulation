@@ -1,9 +1,7 @@
 package quarry.experiment;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 import quarry.model.QuarryConfig;
 import quarry.sim.QuarryModel;
@@ -42,19 +40,7 @@ public final class Replications {
         return Stats.sampleDeviation(values(response));
     }
 
-    public Map<Response, Double> means() {
-        Map<Response, Double> means = new EnumMap<>(Response.class);
-        for (Response response : Response.values()) {
-            means.put(response, mean(response));
-        }
-        return means;
-    }
-
     public List<QuarryResult> results() {
         return results;
-    }
-
-    public int size() {
-        return results.size();
     }
 }
