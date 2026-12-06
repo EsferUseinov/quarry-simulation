@@ -18,9 +18,9 @@ import quarry.sim.RunSettings;
 public final class ExperimentCommands {
 
     public static final List<FactorialExperiment.Factor> CONTINUOUS_FACTORS = List.of(
-            new FactorialExperiment.Factor("unload time factor", 0.9, 1.1, QuarryConfig::withUnloadFactor),
-            new FactorialExperiment.Factor("load time factor", 0.9, 1.1, QuarryConfig::withLoadFactor),
-            new FactorialExperiment.Factor("travel and return time factor", 0.9, 1.1,
+            new FactorialExperiment.Factor("unload time factor", 0.95, 1.05, QuarryConfig::withUnloadFactor),
+            new FactorialExperiment.Factor("load time factor", 0.95, 1.05, QuarryConfig::withLoadFactor),
+            new FactorialExperiment.Factor("travel and return time factor", 0.95, 1.05,
                     QuarryConfig::withTravelFactor));
 
     public static final long EXPERIMENT_SEED_STRIDE = 100_000;
