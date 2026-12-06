@@ -2,8 +2,11 @@ package quarry;
 
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 import quarry.experiment.ExperimentCommands;
 import quarry.model.QuarryConfig;
@@ -14,6 +17,22 @@ import quarry.sim.RunSettings;
 
 public final class Main {
 
+    private static final List<String> MODEL_OPTIONS = List.of("trucks20", "trucks50", "discipline", "load-factor",
+            "travel-factor", "unload-factor");
+    private static final List<String> SERIES_OPTIONS = List.of("reps", "horizon", "warmup", "seed", "out");
+    private static final Map<String, List<String>> COMMAND_OPTIONS = Map.ofEntries(
+            Map.entry("run", List.of("horizon", "warmup", "seed")),
+            Map.entry("protocol", List.of("horizon", "seed")),
+            Map.entry("benchmark", List.of("horizon", "warmups", "repeats", "out")),
+            Map.entry("transient", List.of("runs", "horizon", "interval", "seed", "out")),
+            Map.entry("replications", List.of("pilot", "horizon", "warmup", "seed", "out")),
+            Map.entry("estimate", SERIES_OPTIONS),
+            Map.entry("verify", List.of("horizon", "warmup", "seed", "out")),
+            Map.entry("factorial", SERIES_OPTIONS),
+            Map.entry("anova-fleet", SERIES_OPTIONS),
+            Map.entry("anova-discipline", SERIES_OPTIONS),
+            Map.entry("experiment", List.of("horizon", "interval", "seed", "out")));
+
     private Main() {
     }
 
@@ -21,6 +40,7 @@ public final class Main {
         Locale.setDefault(Locale.ROOT);
         String command = args.length > 0 ? args[0] : "run";
         Map<String, String> options = parseOptions(args);
+        requireKnownOptions(command, options);
         QuarryConfig config = config(options);
         switch (command) {
             case "run" -> run(config, options);
@@ -112,6 +132,25 @@ public final class Main {
             config = config.withTravelFactor(number(options, "travel-factor", 1));
         }
         return config;
+    }
+
+    private static void requireKnownOptions(String command, Map<String, String> options) {
+        List<String> commandOptions = COMMAND_OPTIONS.get(command);
+        if (commandOptions == null) {
+            return;
+        }
+        Set<String> allowed = new TreeSet<>(commandOptions);
+        allowed.addAll(MODEL_OPTIONS);
+        if (command.equals("benchmark")) {
+            allowed.remove("discipline");
+        }
+        for (String name : options.keySet()) {
+            if (!allowed.contains(name)) {
+                System.err.println("Unknown option --" + name + " for command " + command);
+                System.err.println("Allowed options: --" + String.join(", --", allowed));
+                System.exit(2);
+            }
+        }
     }
 
     private static Map<String, String> parseOptions(String[] args) {
