@@ -23,6 +23,8 @@ public final class ExperimentCommands {
             new FactorialExperiment.Factor("travel and return time factor", 0.9, 1.1,
                     QuarryConfig::withTravelFactor));
 
+    public static final long EXPERIMENT_SEED_STRIDE = 100_000;
+
     private final Path out;
 
     public ExperimentCommands(Path out) {
@@ -177,17 +179,18 @@ public final class ExperimentCommands {
         double warmUp = Math.ceil(transientPeriod / 1000) * 1000;
         double horizon = 2 * warmUp;
         System.out.println();
-        int n = replications(config, horizon, warmUp, ReplicationPlanner.STANDARD_REPLICATIONS, seed + 100);
+        int n = replications(config, horizon, warmUp, ReplicationPlanner.STANDARD_REPLICATIONS,
+                seed + EXPERIMENT_SEED_STRIDE);
         System.out.println();
-        estimate(config, n, horizon, warmUp, seed + 150);
+        estimate(config, n, horizon, warmUp, seed + 2 * EXPERIMENT_SEED_STRIDE);
         System.out.println();
-        verification(config, horizon, warmUp, seed + 200);
+        verification(config, horizon, warmUp, seed + 3 * EXPERIMENT_SEED_STRIDE);
         System.out.println();
-        factorial(config, n, horizon, warmUp, seed + 300);
+        factorial(config, n, horizon, warmUp, seed + 4 * EXPERIMENT_SEED_STRIDE);
         System.out.println();
-        fleetAnova(config, n, horizon, warmUp, seed + 400);
+        fleetAnova(config, n, horizon, warmUp, seed + 5 * EXPERIMENT_SEED_STRIDE);
         System.out.println();
-        disciplineAnova(config, n, horizon, warmUp, seed + 500);
+        disciplineAnova(config, n, horizon, warmUp, seed + 6 * EXPERIMENT_SEED_STRIDE);
         write("settings.txt", List.of(String.format(Locale.ROOT,
                 "Transient period %.0f min, warm-up (discarded) %.0f min, run duration %.0f min, runs per experiment %d",
                 transientPeriod, warmUp, horizon, n)));

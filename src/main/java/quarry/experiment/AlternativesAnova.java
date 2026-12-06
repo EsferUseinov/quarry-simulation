@@ -55,8 +55,9 @@ public final class AlternativesAnova {
     public static Result run(String factor, List<Alternative> alternatives, int replications, double horizon,
                              double warmUp, long seedBase) {
         List<Replications> cells = new ArrayList<>();
-        for (Alternative alternative : alternatives) {
-            cells.add(Replications.run(alternative.config(), horizon, warmUp, replications, seedBase));
+        for (int j = 0; j < alternatives.size(); j++) {
+            cells.add(Replications.run(alternatives.get(j).config(), horizon, warmUp, replications,
+                    seedBase + j * Replications.SEED_STRIDE));
         }
         List<Analysis> analyses = new ArrayList<>();
         for (Response response : Response.values()) {

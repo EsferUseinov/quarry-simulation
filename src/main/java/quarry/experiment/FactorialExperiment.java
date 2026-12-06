@@ -109,7 +109,7 @@ public final class FactorialExperiment {
                 Factor f = factors.get(i);
                 config = f.apply().apply(config, plan[r][i] > 0 ? f.high() : f.low());
             }
-            cells.add(Replications.run(config, horizon, warmUp, replications, seedBase));
+            cells.add(Replications.run(config, horizon, warmUp, replications, seedBase + r * Replications.SEED_STRIDE));
         }
         List<Analysis> analyses = new ArrayList<>();
         for (Response response : Response.values()) {
