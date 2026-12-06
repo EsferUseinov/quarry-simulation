@@ -86,9 +86,10 @@ public final class ExperimentCommands {
 
     public void disciplineAnova(QuarryConfig config, int replications, double horizon, double warmUp, long seed) {
         anova("anova_discipline.txt", "crusher queue discipline", List.of(
-                new AlternativesAnova.Alternative("capacity priority, then FIFO",
-                        config.withDiscipline(QueueDiscipline.PRIORITY_FIFO)),
-                new AlternativesAnova.Alternative("FIFO", config.withDiscipline(QueueDiscipline.FIFO))),
+                new AlternativesAnova.Alternative("capacity priority",
+                        config.withDiscipline(QueueDiscipline.PRIORITY)),
+                new AlternativesAnova.Alternative("no priority, equiprobable choice",
+                        config.withDiscipline(QueueDiscipline.RANDOM))),
                 replications, horizon, warmUp, seed);
     }
 
@@ -148,7 +149,7 @@ public final class ExperimentCommands {
                 new Object[]{"50 t trucks per excavator 1 to 2", config.withFleet(1, 2)},
                 new Object[]{"20 t trucks per excavator 1 to 0", config.withFleet(0, 1)},
                 new Object[]{"excavators 3 to 2", config.withExcavators(2)},
-                new Object[]{"crusher queue priority to FIFO", config.withDiscipline(QueueDiscipline.FIFO)});
+                new Object[]{"crusher queue priority to random", config.withDiscipline(QueueDiscipline.RANDOM)});
         for (int i = 0; i < rows.size(); i++) {
             QuarryConfig c = (QuarryConfig) rows.get(i)[1];
             TruckSpec a = c.truck20();

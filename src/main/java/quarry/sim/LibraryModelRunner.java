@@ -6,6 +6,7 @@ import quarry.model.QuarryConfig;
 import quarry.model.QuarryNetFactory;
 import quarry.model.QuarryNetFactory.QuarryNets;
 import quarry.model.QuarryNetFactory.TruckNet;
+import quarry.model.QueueDiscipline;
 import ua.stetsenkoinna.petriobj.PetriObjModel;
 import ua.stetsenkoinna.petriobj.PetriP;
 import ua.stetsenkoinna.petriobj.PetriSim;
@@ -23,7 +24,11 @@ public final class LibraryModelRunner {
         QuarryNets nets = QuarryNetFactory.build(config);
         ArrayList<PetriSim> objects = new ArrayList<>();
         for (TruckNet truck : nets.trucks()) {
-            objects.add(new PetriSim(truck.net()));
+            PetriSim object = new PetriSim(truck.net());
+            if (config.crusherDiscipline() == QueueDiscipline.PRIORITY) {
+                object.setPriority(truck.spec().priority());
+            }
+            objects.add(object);
         }
         nets.excavatorNets().forEach(net -> objects.add(new PetriSim(net)));
         objects.add(new PetriSim(nets.crusherNet()));

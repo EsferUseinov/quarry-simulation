@@ -37,7 +37,7 @@ public final class QuarryModel {
         SplittableRandom random = new SplittableRandom(settings.seed());
         for (int e = 0; e < config.excavators(); e++) {
             SharedResourceObject excavator = new SharedResourceObject(nets.excavatorNets().get(e), timeState,
-                    QueueDiscipline.FIFO, random.split());
+                    QueueDiscipline.PRIORITY, random.split());
             excavators.add(excavator);
             owners.put(excavator.free(), excavator);
         }

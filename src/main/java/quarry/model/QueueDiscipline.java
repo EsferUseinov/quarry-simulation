@@ -1,35 +1,20 @@
 package quarry.model;
 
-import java.util.Comparator;
-
 public enum QueueDiscipline {
-    PRIORITY_FIFO(Comparator.comparingInt(Queued::priority).reversed()
-            .thenComparingDouble(Queued::queueEntryTime)
-            .thenComparingInt(Queued::index)),
-    FIFO(Comparator.comparingDouble(Queued::queueEntryTime)
-            .thenComparing(Comparator.comparingInt(Queued::priority).reversed())
-            .thenComparingInt(Queued::index)),
-    RANDOM(null);
+    PRIORITY(true),
+    RANDOM(false);
 
-    private final Comparator<Queued> order;
+    private final boolean byPriority;
 
-    QueueDiscipline(Comparator<Queued> order) {
-        this.order = order;
+    QueueDiscipline(boolean byPriority) {
+        this.byPriority = byPriority;
     }
 
-    public boolean isRandom() {
-        return order == null;
-    }
-
-    public boolean precedes(Queued a, Queued b) {
-        return order.compare(a, b) < 0;
+    public int compare(Queued a, Queued b) {
+        return byPriority ? Integer.compare(b.priority(), a.priority()) : 0;
     }
 
     public interface Queued {
         int priority();
-
-        double queueEntryTime();
-
-        int index();
     }
 }

@@ -77,7 +77,7 @@ public final class QuarryNetFactory {
         places[P_UNLOADED] = new PetriP("Unloaded", 0);
 
         PetriT[] transitions = new PetriT[4];
-        transitions[T_LOAD] = timed("Load", spec.loadMean(), distribution(spec.loadLaw()), 0);
+        transitions[T_LOAD] = timed("Load", spec.loadMean(), distribution(spec.loadLaw()), spec.priority());
         transitions[T_TRAVEL] = timed("Travel", spec.travelTime(), null, 0);
         transitions[T_UNLOAD] = timed("Unload", spec.unloadMean(), distribution(spec.unloadLaw()), spec.priority());
         transitions[T_RETURN] = timed("Return", spec.returnTime(), null, 0);

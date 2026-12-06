@@ -4,7 +4,7 @@ public record QuarryConfig(int excavators, int trucks20PerExcavator, int trucks5
                            double travelFactor, double unloadFactor, QueueDiscipline crusherDiscipline,
                            TruckSpec base20, TruckSpec base50) {
 
-    public static final QuarryConfig BASE = new QuarryConfig(3, 1, 1, 1.0, 1.0, 1.0, QueueDiscipline.PRIORITY_FIFO,
+    public static final QuarryConfig BASE = new QuarryConfig(3, 1, 1, 1.0, 1.0, 1.0, QueueDiscipline.PRIORITY,
             TruckSpec.TRUCK_20, TruckSpec.TRUCK_50);
 
     public QuarryConfig {

@@ -128,12 +128,10 @@ public final class CyclicPetriObject extends PetriSim implements QueueDiscipline
         return transitions[stage].getPriority();
     }
 
-    @Override
     public double queueEntryTime() {
         return queueEntryTime;
     }
 
-    @Override
     public int index() {
         return index;
     }

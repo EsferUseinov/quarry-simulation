@@ -95,10 +95,10 @@ class QuarryModelTest {
     @Test
     void priorityShortensWaitOfHeavyTrucks() {
         QuarryResult priority = run(QuarryConfig.BASE, 8);
-        QuarryResult fifo = run(QuarryConfig.BASE.withDiscipline(QueueDiscipline.FIFO), 8);
+        QuarryResult random = run(QuarryConfig.BASE.withDiscipline(QueueDiscipline.RANDOM), 8);
         assertTrue(priority.meanCrusherWait50() < priority.meanCrusherWait20());
-        assertTrue(priority.meanCrusherWait50() < fifo.meanCrusherWait50());
-        assertEquals(fifo.meanCrusherWait20(), fifo.meanCrusherWait50(), 0.1 * fifo.meanCrusherWait20());
+        assertTrue(priority.meanCrusherWait50() < random.meanCrusherWait50());
+        assertEquals(random.meanCrusherWait20(), random.meanCrusherWait50(), 0.1 * random.meanCrusherWait20());
     }
 
     @Test
@@ -111,8 +111,8 @@ class QuarryModelTest {
     }
 
     @Test
-    void agreesWithLibraryAlgorithmUnderRandomSelection() {
-        QuarryConfig config = QuarryConfig.BASE.withDiscipline(QueueDiscipline.RANDOM);
+    void agreesWithLibraryAlgorithm() {
+        QuarryConfig config = QuarryConfig.BASE;
         int runs = 10;
         double own = 0;
         double library = 0;

@@ -32,27 +32,21 @@ public final class SharedResourceObject extends PetriSim {
         if (free.getMark() == 0) {
             return null;
         }
-        if (discipline.isRandom()) {
-            return selectRandom();
-        }
         CyclicPetriObject best = null;
+        int ties = 0;
         for (CyclicPetriObject truck : users) {
-            if (truck.isWaitingFor(free) && (best == null || discipline.precedes(truck, best))) {
+            if (!truck.isWaitingFor(free)) {
+                continue;
+            }
+            int order = best == null ? -1 : discipline.compare(truck, best);
+            if (order < 0) {
+                best = truck;
+                ties = 1;
+            } else if (order == 0 && random.nextInt(++ties) == 0) {
                 best = truck;
             }
         }
         return best;
-    }
-
-    private CyclicPetriObject selectRandom() {
-        CyclicPetriObject chosen = null;
-        int seen = 0;
-        for (CyclicPetriObject truck : users) {
-            if (truck.isWaitingFor(free) && random.nextInt(++seen) == 0) {
-                chosen = truck;
-            }
-        }
-        return chosen;
     }
 
     public PetriP free() {
