@@ -26,6 +26,8 @@ public final class QuarryStatistics {
     private long tons;
     private double crusherWait20;
     private double crusherWait50;
+    private long waits20;
+    private long waits50;
 
     public QuarryStatistics(List<CyclicPetriObject> trucks, List<TruckNet> truckNets, List<SharedResourceObject> excavators, SharedResourceObject crusher,
                             double warmUp, double traceInterval) {
@@ -63,8 +65,10 @@ public final class QuarryStatistics {
         double wait = time - truck.queueEntryTime();
         if (capacity(truck) >= 50) {
             crusherWait50 += wait;
+            waits50++;
         } else {
             crusherWait20 += wait;
+            waits20++;
         }
     }
 
@@ -94,8 +98,8 @@ public final class QuarryStatistics {
         double hours = observedTime / 60.0;
         return new QuarryResult(atExcavator, mean[e], excavatorUtilization, mean[2 * e + 1],
                 hours > 0 ? tons / hours : 0,
-                unloads20 > 0 ? crusherWait20 / unloads20 : 0,
-                unloads50 > 0 ? crusherWait50 / unloads50 : 0,
+                waits20 > 0 ? crusherWait20 / waits20 : 0,
+                waits50 > 0 ? crusherWait50 / waits50 : 0,
                 unloads20, unloads50, events, observedTime, points);
     }
 
