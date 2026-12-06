@@ -28,27 +28,29 @@ public final class Main {
             case "protocol" -> protocol(config, options);
             case "benchmark" -> benchmark(config, options);
             case "transient" -> experiments(options).transientPeriod(config, (int) number(options, "runs", 4),
-                    number(options, "horizon", 300_000), number(options, "interval", 1_000),
+                    number(options, "horizon", 3_000_000), number(options, "interval", 10_000),
                     (long) number(options, "seed", 1));
-            case "replications" -> experiments(options).replications(config, number(options, "horizon", 100_000),
-                    number(options, "warmup", 50_000), (int) number(options, "pilot", 20),
+            case "replications" -> experiments(options).replications(config,
+                    number(options, "horizon", 2_060_000), number(options, "warmup", 1_030_000),
+                    (int) number(options, "pilot", 20),
                     (long) number(options, "seed", 1));
             case "estimate" -> experiments(options).estimate(config, (int) number(options, "reps", 20),
-                    number(options, "horizon", 200_000), number(options, "warmup", 100_000),
+                    number(options, "horizon", 2_060_000), number(options, "warmup", 1_030_000),
                     (long) number(options, "seed", 1));
-            case "verify" -> experiments(options).verification(config, number(options, "horizon", 100_000),
-                    number(options, "warmup", 50_000), (long) number(options, "seed", 1));
+            case "verify" -> experiments(options).verification(config,
+                    number(options, "horizon", 2_060_000), number(options, "warmup", 1_030_000),
+                    (long) number(options, "seed", 1));
             case "factorial" -> experiments(options).factorial(config, (int) number(options, "reps", 20),
-                    number(options, "horizon", 100_000), number(options, "warmup", 50_000),
+                    number(options, "horizon", 2_060_000), number(options, "warmup", 1_030_000),
                     (long) number(options, "seed", 1));
             case "anova-fleet" -> experiments(options).fleetAnova(config, (int) number(options, "reps", 20),
-                    number(options, "horizon", 100_000), number(options, "warmup", 50_000),
+                    number(options, "horizon", 2_060_000), number(options, "warmup", 1_030_000),
                     (long) number(options, "seed", 1));
             case "anova-discipline" -> experiments(options).disciplineAnova(config, (int) number(options, "reps", 20),
-                    number(options, "horizon", 100_000), number(options, "warmup", 50_000),
+                    number(options, "horizon", 2_060_000), number(options, "warmup", 1_030_000),
                     (long) number(options, "seed", 1));
-            case "experiment" -> experiments(options).all(config, number(options, "horizon", 300_000),
-                    number(options, "interval", 1_000), (long) number(options, "seed", 1));
+            case "experiment" -> experiments(options).all(config, number(options, "horizon", 3_000_000),
+                    number(options, "interval", 10_000), (long) number(options, "seed", 1));
             default -> {
                 System.err.println("Unknown command: " + command);
                 System.err.println("Commands: run, protocol, benchmark, transient, replications, estimate, verify, factorial, anova-fleet, anova-discipline, experiment");
