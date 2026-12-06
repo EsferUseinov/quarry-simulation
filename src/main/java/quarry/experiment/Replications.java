@@ -37,6 +37,14 @@ public final class Replications {
         return values;
     }
 
+    public double[] values(Measure measure) {
+        double[] values = new double[results.size()];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = measure.of(results.get(i));
+        }
+        return values;
+    }
+
     public double mean(Response response) {
         return Stats.mean(values(response));
     }

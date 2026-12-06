@@ -1,10 +1,8 @@
 package quarry.experiment;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import quarry.model.QuarryConfig;
 import quarry.sim.QuarryModel;
@@ -14,11 +12,12 @@ import quarry.sim.RunSettings;
 
 public final class TransientAnalysis {
 
-    public record Result(double[] times, List<List<QuarryResult>> runs, Map<Response, double[]> stableFrom) {
+    public record Result(List<Measure> measures, double[] times, List<List<QuarryResult>> runs, double[] stableFrom,
+                         double[] finalSpread) {
 
-        public double stableFrom(Response response) {
+        public double transientPeriod() {
             double max = 0;
-            for (double value : stableFrom.get(response)) {
+            for (double value : stableFrom) {
                 if (Double.isNaN(value)) {
                     return Double.NaN;
                 }
@@ -27,26 +26,18 @@ public final class TransientAnalysis {
             return max;
         }
 
-        public double transientPeriod() {
-            double max = 0;
-            for (Response response : Response.values()) {
-                max = Math.max(max, stableFrom(response));
-            }
-            return max;
-        }
-
         public List<String> csv() {
             List<String> lines = new ArrayList<>();
             StringBuilder header = new StringBuilder("time,run");
-            for (Response response : Response.values()) {
-                header.append(',').append(response.column());
+            for (Measure measure : measures) {
+                header.append(',').append(measure.column());
             }
             lines.add(header.toString());
             for (int r = 0; r < runs.size(); r++) {
                 for (int k = 0; k < times.length; k++) {
                     StringBuilder line = new StringBuilder(String.format(Locale.ROOT, "%.1f,%d", times[k], r + 1));
-                    for (Response response : Response.values()) {
-                        line.append(String.format(Locale.ROOT, ",%.6f", response.of(runs.get(r).get(k))));
+                    for (Measure measure : measures) {
+                        line.append(String.format(Locale.ROOT, ",%.6f", measure.of(runs.get(r).get(k))));
                     }
                     lines.add(line.toString());
                 }
@@ -72,30 +63,35 @@ public final class TransientAnalysis {
             }
             runs.add(trace.stream().map(TracePoint::snapshot).toList());
         }
-        Map<Response, double[]> stableFrom = new EnumMap<>(Response.class);
-        for (Response response : Response.values()) {
-            double[] perRun = new double[runCount];
-            for (int r = 0; r < runCount; r++) {
-                perRun[r] = stableFrom(runs.get(r), times, response);
-            }
-            stableFrom.put(response, perRun);
+        List<Measure> measures = Measure.targets(config.excavators());
+        double[] stableFrom = new double[measures.size()];
+        double[] finalSpread = new double[measures.size()];
+        for (int m = 0; m < measures.size(); m++) {
+            stableFrom[m] = stableFrom(runs, times, measures.get(m));
+            finalSpread[m] = spread(runs, times.length - 1, measures.get(m));
         }
-        return new Result(times, runs, stableFrom);
+        return new Result(measures, times, runs, stableFrom, finalSpread);
     }
 
-    private static double stableFrom(List<QuarryResult> run, double[] times, Response response) {
-        double min = Double.MAX_VALUE;
-        double max = -Double.MAX_VALUE;
+    private static double stableFrom(List<List<QuarryResult>> runs, double[] times, Measure measure) {
         int first = -1;
         for (int k = times.length - 1; k >= 0; k--) {
-            double value = response.of(run.get(k));
-            min = Math.min(min, value);
-            max = Math.max(max, value);
-            if (max - min >= response.accuracy()) {
+            if (spread(runs, k, measure) >= measure.accuracy()) {
                 break;
             }
             first = k;
         }
         return first < 0 || first == times.length - 1 ? Double.NaN : times[first];
+    }
+
+    private static double spread(List<List<QuarryResult>> runs, int k, Measure measure) {
+        double min = Double.MAX_VALUE;
+        double max = -Double.MAX_VALUE;
+        for (List<QuarryResult> run : runs) {
+            double value = measure.of(run.get(k));
+            min = Math.min(min, value);
+            max = Math.max(max, value);
+        }
+        return max - min;
     }
 }

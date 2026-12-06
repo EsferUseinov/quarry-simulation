@@ -34,18 +34,16 @@ public final class ExperimentCommands {
     public double transientPeriod(QuarryConfig config, int runs, double horizon, double interval, long seed) {
         TransientAnalysis.Result result = TransientAnalysis.analyze(config, runs, horizon, interval, seed);
         List<String> report = new ArrayList<>();
-        report.add(String.format(Locale.ROOT, "Run duration, criterion (3.1): %d runs, horizon %.0f min, step %.0f min",
+        report.add(String.format(Locale.ROOT,
+                "Run duration, criterion (3.1): %d runs, horizon %.0f min, step %.0f min; T is the moment after which the running means of all runs differ by less than epsilon",
                 runs, horizon, interval));
-        for (Response response : Response.values()) {
-            StringBuilder line = new StringBuilder(String.format(Locale.ROOT, "%-24s epsilon %-6s stable from, min:",
-                    response.column(), format(response.accuracy())));
-            for (double value : result.stableFrom().get(response)) {
-                line.append(String.format(Locale.ROOT, " %.0f", value));
-            }
-            line.append(String.format(Locale.ROOT, ", maximum %.0f", result.stableFrom(response)));
-            report.add(line.toString());
+        for (int m = 0; m < result.measures().size(); m++) {
+            Measure measure = result.measures().get(m);
+            report.add(String.format(Locale.ROOT, "%-24s epsilon %-6s T = %-10s spread at the end %.6f",
+                    measure.column(), format(measure.accuracy()), formatTime(result.stableFrom()[m]),
+                    result.finalSpread()[m]));
         }
-        report.add(String.format(Locale.ROOT, "Transient period T = %.0f min", result.transientPeriod()));
+        report.add("Run duration T = " + formatTime(result.transientPeriod()) + " min");
         write("transient.csv", result.csv());
         write("transient.txt", report);
         report.forEach(System.out::println);
@@ -57,10 +55,11 @@ public final class ExperimentCommands {
         List<String> report = new ArrayList<>();
         report.add(String.format(Locale.ROOT, "Number of runs, formula (3.5): pilot %d runs, horizon %.0f min, warm-up %.0f min, confidence %.2f",
                 pilot, horizon, warmUp, ReplicationPlanner.CONFIDENCE));
-        for (Response response : Response.values()) {
+        for (int m = 0; m < plan.measures().size(); m++) {
+            Measure measure = plan.measures().get(m);
             report.add(String.format(Locale.ROOT, "%-24s mean %.5f  sigma %.6f  epsilon %-6s n = %d",
-                    response.column(), plan.mean().get(response), plan.deviation().get(response),
-                    format(response.accuracy()), plan.required().get(response)));
+                    measure.column(), plan.mean()[m], plan.deviation()[m], format(measure.accuracy()),
+                    plan.required()[m]));
         }
         report.add(String.format(Locale.ROOT, "Accepted number of runs n = %d (not less than %d, epsilon = sigma)",
                 plan.replications(), ReplicationPlanner.STANDARD_REPLICATIONS));
@@ -211,6 +210,10 @@ public final class ExperimentCommands {
         TruckSpec t50 = c.truck50();
         double moving = cycles20 * (t20.travelTime() + t20.returnTime()) + cycles50 * (t50.travelTime() + t50.returnTime());
         return c.excavators() * r.meanTrucksAtExcavator() + r.trucksAtCrusher() + moving;
+    }
+
+    private static String formatTime(double value) {
+        return Double.isNaN(value) ? "not reached" : String.format(Locale.ROOT, "%.0f", value);
     }
 
     private static String format(double value) {
